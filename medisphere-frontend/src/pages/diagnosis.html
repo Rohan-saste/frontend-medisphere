@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Diagnosis — Medisphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<nav class="nav">
+  <a href="dashboard.html" class="nav-brand"><span class="pulse-dot"></span> Medisphere</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="medicines.html">Medicines</a>
+    <a href="hospitals.html">Hospitals</a>
+    <a href="#" id="logoutBtn" class="btn-nav btn-nav--outline">Logout</a>
+  </div>
+</nav>
+
+<div class="page-container fade-in">
+  <h1 class="page-title">🔬 AI Symptom Diagnosis</h1>
+  <p class="page-sub">Select your symptoms below, then click Diagnose. The AI will identify the most likely condition.</p>
+
+  <div id="symptomSection">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="form-group" style="margin-top:20px;">
+    <label class="form-label" for="additionalSymptoms">Additional Symptoms (comma-separated)</label>
+    <input class="form-control" type="text" id="additionalSymptoms" placeholder="e.g. sore throat, joint pain" />
+  </div>
+
+  <button class="btn-submit" id="diagnoseBtn" onclick="runDiagnosis()" style="margin-top:8px;">Diagnose Now</button>
+
+  <div id="result"></div>
+</div>
+
+<script type="module">
+  import { authAPI, diagnosisAPI } from '../services/api.js';
+
+  try { await authAPI.me(); } catch { window.location.href = 'login.html'; return; }
+
+  document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault(); await authAPI.logout(); window.location.href = '../../index.html';
+  });
+
+  // Load symptoms
+  const sec = document.getElementById('symptomSection');
+  let symptomsData = [];
+  try {
+    symptomsData = await diagnosisAPI.getSymptoms();
+    if (symptomsData.length) {
+      const html = `<div class="symptoms-grid">${
+        symptomsData.map(s => `
+          <label class="symptom-check">
+            <input type="checkbox" name="symptom" value="${s.name}" />
+            <span>${s.name}</span>
+          </label>`).join('')
+      }</div>`;
+      sec.innerHTML = html;
+    } else {
+      sec.innerHTML = '<p style="color:var(--muted)">No symptoms available from server.</p>';
+    }
+  } catch {
+    sec.innerHTML = '<p style="color:var(--muted)">Could not load symptoms. Please type them below.</p>';
+  }
+
+  window.runDiagnosis = async function() {
+    const btn = document.getElementById('diagnoseBtn');
+    const resultEl = document.getElementById('result');
+
+    const checked = [...document.querySelectorAll('input[name="symptom"]:checked')].map(i => i.value);
+    const additional = document.getElementById('additionalSymptoms').value;
+
+    if (!checked.length && !additional.trim()) {
+      resultEl.innerHTML = `<div class="alert alert--error" style="margin-top:20px;">Please select at least one symptom.</div>`;
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = 'Analysing…';
+    resultEl.innerHTML = '<div class="spinner" style="margin-top:32px;"></div>';
+
+    try {
+      const r = await diagnosisAPI.diagnose(checked, additional);
+      resultEl.innerHTML = `
+        <div class="result-card fade-in">
+          <div class="result-disease">${r.disease}</div>
+          <div class="result-confidence">Confidence: ${r.confidence}%</div>
+
+          <div class="result-section">
+            <h3>💊 Recommended Medicines</h3>
+            ${r.medicines.map(m => `
+              <div class="med-item">
+                <div class="med-name">${m.name} <span style="font-weight:400;font-size:0.82rem;color:var(--muted);">(${m.type})</span></div>
+                <div class="med-meta">Dose: ${m.dosage} &nbsp;|&nbsp; ${m.frequency}</div>
+              </div>`).join('')}
+          </div>
+
+          <div class="result-section">
+            <h3>⚠️ Precautions</h3>
+            <ul class="precaution-list">
+              ${r.precautions.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            ⚕️ Disclaimer: This is AI-generated information and does not replace professional medical advice. Consult a doctor.
+          </p>
+        </div>`;
+    } catch (err) {
+      resultEl.innerHTML = `<div class="alert alert--error" style="margin-top:20px;">${err.error || 'Diagnosis failed. Please try again.'}</div>`;
+    }
+
+    btn.disabled = false; btn.textContent = 'Diagnose Now';
+  };
+</script>
+</body>
+</html>

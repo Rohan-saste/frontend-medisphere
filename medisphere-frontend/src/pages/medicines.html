@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicines — Medisphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<nav class="nav">
+  <a href="dashboard.html" class="nav-brand"><span class="pulse-dot"></span> Medisphere</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="diagnosis.html">Diagnosis</a>
+    <a href="hospitals.html">Hospitals</a>
+    <a href="#" id="logoutBtn" class="btn-nav btn-nav--outline">Logout</a>
+  </div>
+</nav>
+
+<div class="page-container fade-in">
+  <h1 class="page-title">💊 Medicine Guide</h1>
+  <p class="page-sub">Search the medicine database for dosage, side-effects, and interaction information.</p>
+
+  <div class="search-bar">
+    <input class="form-control" type="text" id="searchInput" placeholder="Search by medicine name e.g. Paracetamol…" onkeydown="if(event.key==='Enter')search()" />
+    <button class="btn-search" onclick="search()">Search</button>
+  </div>
+
+  <div id="results" style="margin-top:28px;"></div>
+</div>
+
+<script type="module">
+  import { authAPI, medicinesAPI } from '../services/api.js';
+
+  try { await authAPI.me(); } catch { window.location.href = 'login.html'; return; }
+
+  document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault(); await authAPI.logout(); window.location.href = '../../index.html';
+  });
+
+  window.search = async function() {
+    const q = document.getElementById('searchInput').value.trim();
+    const el = document.getElementById('results');
+    if (!q) { el.innerHTML = ''; return; }
+
+    el.innerHTML = '<div class="spinner"></div>';
+    try {
+      const meds = await medicinesAPI.search(q);
+      if (!meds.length) {
+        el.innerHTML = `<p style="color:var(--muted);">No medicines found for "<strong>${q}</strong>". Try a different name.</p>`;
+        return;
+      }
+
+      el.innerHTML = meds.map(m => `
+        <div class="med-result fade-in">
+          <div class="med-result-name">${m.name}</div>
+          <div class="med-result-disease">Used for: ${m.disease}</div>
+          <div class="med-result-row">
+            <div><label>Type</label><span>${m.type}</span></div>
+            <div><label>Dosage</label><span>${m.dosage}</span></div>
+            <div><label>Frequency</label><span>${m.frequency}</span></div>
+          </div>
+          ${m.details ? `
+          <div class="med-detail-section">
+            <h4>Description</h4><p>${m.details.description}</p>
+          </div>
+          <div class="med-detail-section">
+            <h4>Side Effects</h4><p>${m.details.side_effects}</p>
+          </div>
+          <div class="med-detail-section">
+            <h4>Precautions</h4><p>${m.details.precautions}</p>
+          </div>
+          <div class="med-detail-section">
+            <h4>Drug Interactions</h4><p>${m.details.interactions}</p>
+          </div>` : ''}
+        </div>`).join('');
+    } catch {
+      el.innerHTML = `<div class="alert alert--error">Search failed. Please try again.</div>`;
+    }
+  };
+</script>
+</body>
+</html>

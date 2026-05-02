@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Medisphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<nav class="nav">
+  <a href="../../index.html" class="nav-brand">
+    <span class="pulse-dot"></span> Medisphere
+  </a>
+  <div class="nav-links">
+    <a href="login.html" class="btn-nav">Sign In</a>
+  </div>
+</nav>
+
+<div class="auth-page" style="padding-top: 110px;">
+  <div class="auth-card fade-in" style="max-width: 560px;">
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-sub">Quick &amp; secure registration</p>
+
+    <div id="alert" class="alert" style="display:none;"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="first_name">First Name</label>
+        <input class="form-control" type="text" id="first_name" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="last_name">Last Name</label>
+        <input class="form-control" type="text" id="last_name" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control" type="text" id="username" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="email">Email Address</label>
+      <input class="form-control" type="email" id="email" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="dob">Date of Birth</label>
+      <input class="form-control" type="date" id="dob" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Gender</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="gender" value="Male" required /> Male</label>
+        <label class="radio-label"><input type="radio" name="gender" value="Female" /> Female</label>
+        <label class="radio-label"><input type="radio" name="gender" value="Other" /> Other</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control" type="password" id="password" placeholder="Min. 8 chars, 1 uppercase, 1 number" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="confirm_password">Confirm Password</label>
+      <input class="form-control" type="password" id="confirm_password" required />
+    </div>
+
+    <button class="btn-submit" id="regBtn" onclick="handleRegister()">Create Account</button>
+
+    <div class="form-footer">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { authAPI } from '../services/api.js';
+
+  window.handleRegister = async function() {
+    const btn = document.getElementById('regBtn');
+    const alertEl = document.getElementById('alert');
+    alertEl.style.display = 'none';
+
+    const gender = document.querySelector('input[name="gender"]:checked')?.value;
+    const payload = {
+      first_name:       document.getElementById('first_name').value.trim(),
+      last_name:        document.getElementById('last_name').value.trim(),
+      username:         document.getElementById('username').value.trim(),
+      email:            document.getElementById('email').value.trim(),
+      date_of_birth:    document.getElementById('dob').value,
+      gender,
+      password:         document.getElementById('password').value,
+      confirm_password: document.getElementById('confirm_password').value,
+    };
+
+    if (!gender) { showAlert('Please select your gender.', 'error'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+    try {
+      await authAPI.register(payload);
+      showAlert('Account created! Redirecting to login…', 'success');
+      setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+    } catch (err) {
+      const msgs = err.errors ? Object.values(err.errors).join(' | ') : (err.error || 'Registration failed.');
+      showAlert(msgs, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  };
+
+  function showAlert(msg, type = 'error') {
+    const el = document.getElementById('alert');
+    el.className = `alert alert--${type}`;
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — Medisphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<nav class="nav">
+  <a href="dashboard.html" class="nav-brand"><span class="pulse-dot"></span> Medisphere</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="diagnosis.html">Diagnosis</a>
+    <a href="#" id="logoutBtn" class="btn-nav btn-nav--outline">Logout</a>
+  </div>
+</nav>
+
+<div class="page-container fade-in">
+  <h1 class="page-title">👤 My Profile</h1>
+  <p class="page-sub">View and update your personal health information.</p>
+
+  <div id="alert" class="alert" style="display:none;"></div>
+
+  <div style="background:var(--navy-2);border:1px solid var(--border);border-radius:var(--radius);padding:36px;margin-bottom:32px;">
+    <div class="profile-grid">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input class="form-control" type="text" id="first_name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input class="form-control" type="text" id="last_name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" id="email" disabled style="opacity:0.5;" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-control" type="text" id="username" disabled style="opacity:0.5;" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-control" type="text" id="phone_number" placeholder="+91 9999999999" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Blood Group</label>
+        <select class="form-control" id="blood_group">
+          <option value="">-- Select --</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label class="form-label">Address</label>
+        <input class="form-control" type="text" id="address" placeholder="Street address" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input class="form-control" type="text" id="city" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">State</label>
+        <input class="form-control" type="text" id="state" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pincode</label>
+        <input class="form-control" type="text" id="pincode" />
+      </div>
+    </div>
+    <button class="btn-submit" id="saveBtn" onclick="saveProfile()" style="margin-top:12px;max-width:220px;">Save Changes</button>
+  </div>
+</div>
+
+<script type="module">
+  import { authAPI, profileAPI } from '../services/api.js';
+
+  let user;
+  try { user = await authAPI.me(); } catch { window.location.href = 'login.html'; return; }
+
+  document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault(); await authAPI.logout(); window.location.href = '../../index.html';
+  });
+
+  // Populate fields
+  const fields = ['first_name','last_name','email','username','phone_number','blood_group','address','city','state','pincode'];
+  fields.forEach(f => {
+    const el = document.getElementById(f);
+    if (el && user[f]) el.value = user[f];
+  });
+
+  window.saveProfile = async function() {
+    const btn = document.getElementById('saveBtn');
+    const alertEl = document.getElementById('alert');
+    alertEl.style.display = 'none';
+
+    const payload = {};
+    ['first_name','last_name','phone_number','blood_group','address','city','state','pincode'].forEach(f => {
+      payload[f] = document.getElementById(f)?.value?.trim() || '';
+    });
+
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await profileAPI.update(payload);
+      showAlert('Profile updated successfully!', 'success');
+    } catch {
+      showAlert('Failed to save. Please try again.', 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  };
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert');
+    el.className = `alert alert--${type}`;
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>

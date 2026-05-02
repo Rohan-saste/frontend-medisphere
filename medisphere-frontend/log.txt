@@ -1,0 +1,2 @@
+===================================================
+  Medisphere - Full Stack Startup Script (Debug Mode

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Locator — Medisphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+<nav class="nav">
+  <a href="dashboard.html" class="nav-brand"><span class="pulse-dot"></span> Medisphere</a>
+  <div class="nav-links">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="diagnosis.html">Diagnosis</a>
+    <a href="medicines.html">Medicines</a>
+    <a href="#" id="logoutBtn" class="btn-nav btn-nav--outline">Logout</a>
+  </div>
+</nav>
+
+<div class="page-container fade-in">
+  <h1 class="page-title">🏥 Hospital Locator</h1>
+  <p class="page-sub">Find verified hospitals near you or search by city and state across India.</p>
+
+  <div class="search-bar">
+    <input class="form-control" type="text" id="cityInput" placeholder="City e.g. Mumbai" />
+    <input class="form-control" type="text" id="stateInput" placeholder="State e.g. Maharashtra" />
+    <button class="btn-search" onclick="searchHospitals()">Search</button>
+    <button class="btn-geo" onclick="useLocation()">📍 Use My Location</button>
+  </div>
+
+  <div id="status" style="margin-top:12px;font-size:0.85rem;color:var(--muted);"></div>
+
+  <div id="results">
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { authAPI, hospitalsAPI } from '../services/api.js';
+
+  try { await authAPI.me(); } catch { window.location.href = 'login.html'; return; }
+
+  document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault(); await authAPI.logout(); window.location.href = '../../index.html';
+  });
+
+  function renderHospitals(hospitals) {
+    const el = document.getElementById('results');
+    if (!hospitals.length) {
+      el.innerHTML = `<p style="color:var(--muted);margin-top:28px;">No hospitals found. Try a different search.</p>`;
+      return;
+    }
+
+    const stars = (r) => '★'.repeat(Math.floor(r)) + (r % 1 >= 0.5 ? '½' : '');
+    el.innerHTML = `<div class="hosp-grid fade-in">
+      ${hospitals.map(h => `
+        <div class="hosp-card">
+          <div class="hosp-name">${h.name}</div>
+          <div class="hosp-meta">📍 ${h.address || ''}</div>
+          <div class="hosp-meta">🏙️ ${h.city}, ${h.state}</div>
+          <div class="hosp-meta">🏷️ ${h.speciality}</div>
+          ${h.phone ? `<div class="hosp-meta">📞 ${h.phone}</div>` : ''}
+          <div class="hosp-rating">${stars(h.rating || 0)} ${h.rating || ''}</div>
+          ${h.distance_km !== undefined ? `<div class="hosp-distance">📏 ${h.distance_km} km away</div>` : ''}
+        </div>`).join('')}
+    </div>`;
+  }
+
+  // Load all by default
+  try {
+    const all = await hospitalsAPI.all();
+    renderHospitals(all);
+  } catch {
+    document.getElementById('results').innerHTML = `<div class="alert alert--error">Failed to load hospitals.</div>`;
+  }
+
+  window.searchHospitals = async function() {
+    const city = document.getElementById('cityInput').value.trim();
+    const state = document.getElementById('stateInput').value.trim();
+    document.getElementById('status').textContent = '';
+    document.getElementById('results').innerHTML = '<div class="spinner"></div>';
+    try {
+      const data = city || state ? await hospitalsAPI.search(city, state) : await hospitalsAPI.all();
+      renderHospitals(data);
+    } catch {
+      document.getElementById('results').innerHTML = `<div class="alert alert--error">Search failed.</div>`;
+    }
+  };
+
+  window.useLocation = function() {
+    const status = document.getElementById('status');
+    status.textContent = 'Getting your location…';
+    document.getElementById('results').innerHTML = '<div class="spinner"></div>';
+
+    if (!navigator.geolocation) {
+      status.textContent = 'Geolocation is not supported by your browser.';
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      status.textContent = `Searching near ${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}…`;
+      try {
+        const data = await hospitalsAPI.nearby(pos.coords.latitude, pos.coords.longitude);
+        renderHospitals(data);
+        status.textContent = data.length ? `Found ${data.length} hospital(s) within 50 km` : '';
+      } catch {
+        document.getElementById('results').innerHTML = `<div class="alert alert--error">Location search failed.</div>`;
+      }
+    }, (err) => {
+      status.textContent = `Location error: ${err.message}`;
+      hospitalsAPI.all().then(renderHospitals);
+    });
+  };
+</script>
+</body>
+</html>

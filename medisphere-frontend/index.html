@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medisphere — AI Medical Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/assets/css/main.css" />
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="pulse-dot"></span>
+    Medisphere
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="src/pages/login.html" class="btn-nav">Login</a>
+    <a href="src/pages/register.html" class="btn-nav btn-nav--outline">Sign Up</a>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🧬 AI-Powered Healthcare</div>
+    <h1 class="hero-title">
+      Your Health,<br>
+      <em>Understood</em>
+    </h1>
+    <p class="hero-sub">
+      Instant AI diagnosis, medicine guidance, hospital locator and a medical chatbot — all in one platform built for India.
+    </p>
+    <div class="hero-cta">
+      <a href="src/pages/register.html" class="btn-primary">Get Started Free</a>
+      <a href="src/pages/login.html" class="btn-ghost">I have an account</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span>5.7M+</span> Patients</div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span>14</span> Diseases covered</div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span>98%</span> Accuracy</div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="card-float card-float--a">
+      <div class="card-float-icon">🩺</div>
+      <div>
+        <strong>AI Diagnosis</strong>
+        <span>Real-time symptom analysis</span>
+      </div>
+    </div>
+    <div class="card-float card-float--b">
+      <div class="card-float-icon">💊</div>
+      <div>
+        <strong>Medicine Guide</strong>
+        <span>Dosage &amp; interactions</span>
+      </div>
+    </div>
+    <div class="card-float card-float--c">
+      <div class="card-float-icon">🏥</div>
+      <div>
+        <strong>Hospital Locator</strong>
+        <span>Nearest verified facilities</span>
+      </div>
+    </div>
+    <div class="hero-orb"></div>
+  </div>
+</section>
+
+<!-- ── FEATURES ─────────────────────────────── -->
+<section class="features">
+  <div class="section-label">Platform Features</div>
+  <h2 class="section-title">Everything you need in one place</h2>
+  <div class="features-grid">
+    <div class="feature-card feature-card--primary">
+      <div class="feature-icon">🔬</div>
+      <h3>AI Symptom Diagnosis</h3>
+      <p>Enter your symptoms and our TF-IDF machine-learning model pinpoints the most likely condition with a confidence score.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💊</div>
+      <h3>Medicine Recommendations</h3>
+      <p>Curated medicine database with dosage, frequency, side-effects and drug interaction information.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏥</div>
+      <h3>Hospital Locator</h3>
+      <p>GPS-based search or city/state filter to find verified hospitals across major Indian cities.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>Medical Chatbot</h3>
+      <p>24/7 AI health assistant for general wellness questions, appointment guidance, and emergency triage.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Diagnosis History</h3>
+      <p>All your past diagnoses stored securely so you can track health trends over time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure & Private</h3>
+      <p>Session-based auth, hashed passwords, and no data sold to third parties — your health data stays yours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ──────────────────────────── -->
+<section class="how">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">Three steps to better health decisions</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Describe Symptoms</h3>
+      <p>Select from a symptom list or type freely. Add as many symptoms as needed.</p>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>AI Analysis</h3>
+      <p>Our model compares your symptoms against 14 disease profiles using cosine similarity.</p>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Get Recommendations</h3>
+      <p>Receive a diagnosis, suggested medicines, precautions, and nearby hospital options.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-brand">
+    <span class="pulse-dot"></span> Medisphere
+  </div>
+  <p class="footer-note">⚠️ This platform is for informational purposes only. Always consult a qualified healthcare professional for medical advice.</p>
+  <p class="footer-copy">© 2025 Medisphere. Built with ❤️ for India.</p>
+</footer>
+
+<script src="src/assets/js/main.js"></script>
+</body>
+</html>
