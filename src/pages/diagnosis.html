@@ -11,11 +11,34 @@
 <body>
 <nav class="nav">
   <a href="dashboard.html" class="nav-brand"><span class="pulse-dot"></span> Medisphere</a>
-  <div class="nav-links">
-    <a href="dashboard.html">Dashboard</a>
-    <a href="medicines.html">Medicines</a>
-    <a href="hospitals.html">Hospitals</a>
-    <a href="#" id="logoutBtn" class="btn-nav btn-nav--outline">Logout</a>
+  
+  <div class="nav-menu">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="medicines.html" class="nav-link">Medicines</a>
+    <a href="hospitals.html" class="nav-link">Hospitals</a>
+    <a href="profile.html" class="nav-link">Profile</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#" class="btn-primary btn-sm" id="logoutBtn">Logout</a>
+  </div>
+
+  <div class="mobile-dock" id="mobileDock">
+    <a href="dashboard.html" class="dock-item">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>Dash</span>
+    </a>
+    <a href="diagnosis.html" class="dock-item active">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+      <span>Diagnose</span>
+    </a>
+    <a href="medicines.html" class="dock-item">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5l-6-6a4.5 4.5 0 1 1 6.36-6.36l6 6a4.5 4.5 0 1 1-6.36 6.36z"></path><line x1="8" y1="12" x2="12" y2="8"></line></svg>
+      <span>Meds</span>
+    </a>
+    <a href="profile.html" class="dock-item">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Profile</span>
+    </a>
   </div>
 </nav>
 
